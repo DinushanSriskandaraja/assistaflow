@@ -1,0 +1,97 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("MONGODB_URI")
+}
+
+model User {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String   @unique
+  name      String?
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  role       String   @default("Admin")
+  businessId String?  @db.ObjectId
+  business   Business? @relation("TeamMembers", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  ownedBusinesses Business[] @relation("BusinessOwner")
+  campaigns  Campaign[]
+  tasks      Task[]
+  events     Event[]
+}
+
+model Business {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  name           String
+  tagline        String?
+  industry       String?
+  targetAudience String?
+  tone           String?
+  brandVision    String?
+  brandDescription String?
+  productDetails String?
+  brandingWordings String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  ownerId String @db.ObjectId
+  owner   User   @relation("BusinessOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  team    User[] @relation("TeamMembers")
+}
+
+model Campaign {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  platforms    String   // Stored as JSON string
+  pillars      String   // Stored as JSON string
+  instructions String?
+  strategy     String   // Stored as JSON string
+  posts        String   // Stored as JSON string
+  editReview   String?  // Stored as JSON string
+  generatedAt  DateTime @default(now())
+
+  businessId String? @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @db.ObjectId
+}
+
+model Task {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  column      String   @default("Ideas")
+  platform    String?
+  contentType String?
+  assignedTo  String?
+  postingDate String?
+  description String?
+  status      String   @default("Pending")
+  campaignId  String?  @db.ObjectId
+  businessId  String?  @db.ObjectId
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @db.ObjectId
+}
+
+model Event {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  date        String
+  description String?
+  type        String?
+  businessId  String?  @db.ObjectId
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @db.ObjectId
+}
