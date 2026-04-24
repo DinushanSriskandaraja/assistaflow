@@ -96,25 +96,35 @@ export default function CampaignWizard() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-3xl mx-auto space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight text-white">Create Campaign</h1>
-        <p className="text-gray-400 mt-1">Multi-agent AI will guide you through the process.</p>
+        <p className="text-gray-400 mt-1 text-sm">Multi-agent AI will guide you through the process.</p>
       </div>
 
       {/* Progress Bar */}
-      <div className="bg-card border border-border-subtle rounded-xl p-6">
-        <div className="flex items-center justify-between">
+      <div className="rounded-2xl p-5" style={{background:'rgba(22,29,43,0.8)',border:'1px solid rgba(30,45,64,0.8)'}}>
+        <div className="flex items-center">
           {STEPS.map((s, i) => (
-            <div key={s} className="flex flex-col items-center flex-1 relative">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center font-medium text-sm mb-2 z-10 transition-colors ${
-                i < step ? "bg-accent text-black" : i === step ? "bg-card border-2 border-accent text-accent" : "bg-background border border-border-subtle text-gray-500"
-              }`}>
-                {i < step ? <CheckCircle2 className="w-5 h-5" /> : i + 1}
+            <div key={s} className="flex items-center flex-1 last:flex-none">
+              <div className="flex flex-col items-center">
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold transition-all duration-300 ${
+                  i < step ? 'text-black' : i === step ? 'text-black' : 'text-gray-500'
+                }`} style={{
+                  background: i < step ? 'linear-gradient(135deg,#fcd34d,#f59e0b)' :
+                              i === step ? 'linear-gradient(135deg,#fcd34d,#f59e0b)' :
+                              'rgba(55,65,81,0.4)',
+                  border: i === step ? '0' : 'none',
+                  boxShadow: i === step ? '0 0 16px rgba(252,211,77,0.35)' : 'none',
+                }}>
+                  {i < step ? <CheckCircle2 className="w-4 h-4" /> : i + 1}
+                </div>
+                <span className={`text-[11px] font-medium mt-1.5 ${i <= step ? 'text-white' : 'text-gray-600'}`}>{s}</span>
               </div>
-              <span className={`text-xs font-medium ${i <= step ? "text-white" : "text-gray-500"}`}>{s}</span>
               {i < STEPS.length - 1 && (
-                <div className={`hidden sm:block absolute w-full top-4 left-[50%] h-[2px] -z-0 ${i < step ? "bg-accent" : "bg-border-subtle"}`} />
+                <div className="flex-1 mx-3 mb-5">
+                  <div className="h-0.5 rounded-full transition-all duration-500" style={{background: i < step ? '#fcd34d' : 'rgba(55,65,81,0.5)'}} />
+                </div>
               )}
             </div>
           ))}
@@ -122,7 +132,7 @@ export default function CampaignWizard() {
       </div>
 
       {/* Step Content */}
-      <div className="bg-card border border-border-subtle rounded-xl p-8 min-h-[400px]">
+      <div className="rounded-2xl p-8 min-h-[380px]" style={{background:'rgba(22,29,43,0.8)',border:'1px solid rgba(30,45,64,0.8)'}}>
         {step === 0 && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <h2 className="text-xl font-semibold text-white">Campaign Basics</h2>
@@ -274,20 +284,19 @@ export default function CampaignWizard() {
       </div>
 
       {/* Footer actions */}
-      <div className="flex justify-between items-center">
-        <button 
+      <div className="flex justify-between items-center pt-2">
+        <button
           onClick={handleBack}
           disabled={step === 0 || step === 4}
-          className="px-6 py-2.5 rounded-lg text-gray-400 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
-        >
-          Back
+          className="px-5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+          style={{border:'1px solid rgba(55,65,81,0.5)'}}>
+          ← Back
         </button>
-        
-        <button 
+        <button
           onClick={handleNext}
           disabled={step === 4}
-          className="bg-accent text-black font-medium px-6 py-2.5 rounded-lg flex items-center gap-2 hover:bg-yellow-400 disabled:opacity-50 transition-colors"
-        >
+          className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-black disabled:opacity-50 transition-all hover:opacity-90 hover:scale-[1.02]"
+          style={{background:'linear-gradient(135deg,#fcd34d,#f59e0b)',boxShadow:'0 4px 16px rgba(252,211,77,0.25)'}}>  
           <span>{step === STEPS.length - 2 ? "Generate Content" : step === STEPS.length - 1 ? "View Results" : "Next Step"}</span>
           <ChevronRight className="w-4 h-4" />
         </button>

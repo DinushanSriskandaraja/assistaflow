@@ -1,11 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0f1115;
-  --foreground: #f3f4f6;
+  --background: #0d1117;
+  --foreground: #f0f2f5;
   --accent: #fcd34d;
-  --card: #1f2937;
-  --border: #374151;
+  --card: #161d2b;
+  --border: #1e2d40;
+  --surface: #111827;
 }
 
 @theme inline {
@@ -18,24 +19,56 @@
   --font-mono: var(--font-geist-mono);
 }
 
+*, *::before, *::after { box-sizing: border-box; }
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+/* Subtle custom scrollbar */
+::-webkit-scrollbar        { width: 6px; height: 6px; }
+::-webkit-scrollbar-track  { background: transparent; }
+::-webkit-scrollbar-thumb  { background: rgba(75,85,99,0.5); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(107,114,128,0.7); }
+
+/* Hide scrollbar utility */
 .hide-scrollbar::-webkit-scrollbar { display: none; }
 .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+/* Text selection */
+::selection { background: rgba(252,211,77,0.25); color: #fff; }
+
+/* Animations */
 @keyframes slide-up {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.animate-in { animation: slide-up 0.25s ease forwards; }
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.animate-in  { animation: slide-up 0.22s ease forwards; }
+.fade-in     { animation: fade-in 0.2s ease forwards; }
 
+/* Line clamp */
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Inputs — global dark style */
+input[type="text"],
+input[type="email"],
+input[type="date"],
+input[type="number"],
+textarea,
+select {
+  color-scheme: dark;
+}
+

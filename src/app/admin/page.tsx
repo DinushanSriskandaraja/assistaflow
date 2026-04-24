@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Users, Clock, CheckCircle2, User, ChevronDown, Video, Camera, RefreshCw, Loader2, Building2, Target, MessageSquare, Plus, Save, X, Check, Lightbulb } from "lucide-react";
+import { Users, Clock, CheckCircle2, User, ChevronDown, Video, Camera, RefreshCw, Loader2, Building2, Target, MessageSquare, Plus, Save, X, Check, Lightbulb, MapPin } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 export default function AdminPanel() {
@@ -335,22 +335,167 @@ export default function AdminPanel() {
               <h2 className="text-xl font-semibold text-white flex items-center gap-2">
                 <Target className="w-5 h-5 text-accent" /> Audience & Tone
               </h2>
-              <div className="space-y-4">
+
+              {/* Age Range */}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-3">Age Range</label>
+                <div className="grid grid-cols-2 gap-3">
+                  {[['13–17','Teens'],['18–24','Young Adults'],['25–34','Millennials'],['35–44','Gen X'],['45–54','Mid-Age'],['55+','Seniors']].map(([val,label]) => {
+                    const ranges: string[] = formData.targetAudience
+                      ? (()=>{ try{ const p=JSON.parse(formData.targetAudience); return p.ageRanges||[]; }catch{ return []; } })()
+                      : [];
+                    const active = ranges.includes(val);
+                    return (
+                      <button key={val} type="button"
+                        onClick={() => {
+                          let p: any = {};
+                          try { p = JSON.parse(formData.targetAudience||'{}'); } catch {}
+                          const current: string[] = p.ageRanges || [];
+                          p.ageRanges = active ? current.filter((r:string)=>r!==val) : [...current, val];
+                          setFormData({...formData, targetAudience: JSON.stringify(p)});
+                        }}
+                        className={`flex items-center justify-between px-4 py-2.5 rounded-xl border text-sm font-medium transition-all ${
+                          active ? 'border-accent bg-accent/10 text-accent' : 'border-border-subtle bg-background text-gray-400 hover:text-white hover:border-gray-400'
+                        }`}>
+                        <span>{val}</span>
+                        <span className={`text-[10px] ${active?'text-accent/70':'text-gray-600'}`}>{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Gender */}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-3">Gender Focus</label>
+                <div className="flex gap-3 flex-wrap">
+                  {['All Genders','Mostly Male','Mostly Female','Non-binary inclusive'].map(g => {
+                    let pg: any = {}; try { pg = JSON.parse(formData.targetAudience||'{}'); } catch {}
+                    const active = pg.gender === g;
+                    return (
+                      <button key={g} type="button"
+                        onClick={() => {
+                          let p: any = {}; try { p = JSON.parse(formData.targetAudience||'{}'); } catch {}
+                          p.gender = g;
+                          setFormData({...formData, targetAudience: JSON.stringify(p)});
+                        }}
+                        className={`px-4 py-2 rounded-full border text-sm font-medium transition-all ${
+                          active ? 'border-accent bg-accent/10 text-accent' : 'border-border-subtle bg-background text-gray-400 hover:text-white'
+                        }`}>
+                        {g}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Interests */}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-3">Interests & Behaviours</label>
+                <div className="flex flex-wrap gap-2">
+                  {['Fashion','Tech','Fitness','Food & Drink','Travel','Gaming','Beauty','Finance','Education','Sports','Music','Art','Parenting','Sustainability','Luxury','Entrepreneurship'].map(interest => {
+                    let pi: any = {}; try { pi = JSON.parse(formData.targetAudience||'{}'); } catch {}
+                    const list: string[] = pi.interests || [];
+                    const active = list.includes(interest);
+                    return (
+                      <button key={interest} type="button"
+                        onClick={() => {
+                          let p: any = {}; try { p = JSON.parse(formData.targetAudience||'{}'); } catch {}
+                          const cur: string[] = p.interests || [];
+                          p.interests = active ? cur.filter((i:string)=>i!==interest) : [...cur, interest];
+                          setFormData({...formData, targetAudience: JSON.stringify(p)});
+                        }}
+                        className={`px-3 py-1.5 rounded-full text-[12px] font-medium border transition-all ${
+                          active ? 'border-accent bg-accent/10 text-accent' : 'border-border-subtle bg-background text-gray-400 hover:text-white'
+                        }`}>
+                        {active && <span className="mr-1">✓</span>}{interest}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Income & Location row */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-1">Target Customer</label>
-                  <textarea rows={2} value={formData.targetAudience} onChange={(e) => setFormData({ ...formData, targetAudience: e.target.value })} placeholder="Describe who your ideal customers are..." className="w-full bg-background border border-border-subtle rounded-lg px-4 py-2.5 text-white resize-none" />
+                  <label className="block text-sm font-medium text-gray-300 mb-3">Income Level</label>
+                  <div className="flex flex-col gap-2">
+                    {['Budget-conscious','Middle income','Upper-middle income','High income / Luxury'].map(inc => {
+                      let pi: any = {}; try { pi = JSON.parse(formData.targetAudience||'{}'); } catch {}
+                      const active = pi.income === inc;
+                      return (
+                        <button key={inc} type="button"
+                          onClick={() => {
+                            let p: any = {}; try { p = JSON.parse(formData.targetAudience||'{}'); } catch {}
+                            p.income = inc;
+                            setFormData({...formData, targetAudience: JSON.stringify(p)});
+                          }}
+                          className={`w-full text-left px-4 py-2.5 rounded-xl border text-sm transition-all ${
+                            active ? 'border-accent bg-accent/10 text-accent font-medium' : 'border-border-subtle bg-background text-gray-400 hover:text-white'
+                          }`}>
+                          {inc}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-1 flex items-center gap-2">
-                    <MessageSquare className="w-4 h-4" /> Tone of Voice (Business Tone)
+                  <label className="block text-sm font-medium text-gray-300 mb-3 flex items-center gap-1.5">
+                    <MapPin className="w-4 h-4"/> Location / Region
                   </label>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-2">
-                    {['Professional', 'Casual', 'Playful', 'Luxury', 'Edgy', 'Minimalist'].map(tone => (
-                      <button key={tone} onClick={() => setFormData({ ...formData, tone })} className={`px-4 py-2 rounded-lg border transition-colors text-sm ${formData.tone === tone ? "border-accent bg-accent/10 text-accent" : "border-border-subtle bg-background text-gray-300 hover:text-white"}`}>
-                        {tone}
-                      </button>
-                    ))}
+                  <div className="flex flex-col gap-2">
+                    {['Global','North America','Europe','Asia Pacific','Middle East','South Asia','Latin America','Africa'].map(loc => {
+                      let pl: any = {}; try { pl = JSON.parse(formData.targetAudience||'{}'); } catch {}
+                      const locs: string[] = pl.locations || [];
+                      const active = locs.includes(loc);
+                      return (
+                        <button key={loc} type="button"
+                          onClick={() => {
+                            let p: any = {}; try { p = JSON.parse(formData.targetAudience||'{}'); } catch {}
+                            const cur: string[] = p.locations || [];
+                            p.locations = active ? cur.filter((l:string)=>l!==loc) : [...cur, loc];
+                            setFormData({...formData, targetAudience: JSON.stringify(p)});
+                          }}
+                          className={`w-full text-left px-4 py-2.5 rounded-xl border text-sm transition-all ${
+                            active ? 'border-accent bg-accent/10 text-accent font-medium' : 'border-border-subtle bg-background text-gray-400 hover:text-white'
+                          }`}>
+                          {active && '📍 '}{loc}
+                        </button>
+                      );
+                    })}
                   </div>
+                </div>
+              </div>
+
+              {/* Summary preview */}
+              {(() => {
+                let p: any = {}; try { p = JSON.parse(formData.targetAudience||'{}'); } catch {}
+                const hasData = (p.ageRanges?.length||p.gender||p.interests?.length||p.income||p.locations?.length);
+                if(!hasData) return null;
+                return (
+                  <div className="rounded-xl p-4 text-sm" style={{background:'rgba(252,211,77,0.05)',border:'1px solid rgba(252,211,77,0.2)'}}>
+                    <p className="text-accent font-semibold text-xs uppercase tracking-wider mb-2">📊 Audience Summary</p>
+                    <p className="text-gray-300 leading-relaxed">
+                      {[p.ageRanges?.join(', '),p.gender,p.income,p.interests?.slice(0,4).join(', '),p.locations?.join(', ')].filter(Boolean).join(' · ')}
+                    </p>
+                  </div>
+                );
+              })()}
+
+              {/* Tone of Voice */}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-3 flex items-center gap-2">
+                  <MessageSquare className="w-4 h-4" /> Tone of Voice
+                </label>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {[['Professional','💼'],['Casual','😊'],['Playful','🎉'],['Luxury','✨'],['Edgy','⚡'],['Minimalist','○']].map(([tone,emoji]) => (
+                    <button key={tone} type="button" onClick={() => setFormData({ ...formData, tone })}
+                      className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-all text-sm font-medium ${
+                        formData.tone === tone ? 'border-accent bg-accent/10 text-accent' : 'border-border-subtle bg-background text-gray-300 hover:text-white'
+                      }`}>
+                      <span>{emoji}</span>{tone}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
